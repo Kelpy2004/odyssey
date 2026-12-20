@@ -159,6 +159,9 @@ With `yes`, Odyssey captures the client's LSN when releasing a primary backend
 and waits for that LSN before sending subsequent commands to a PostgreSQL 19+
 replica. This works independently of SQL query parsing.
 
+RWR consistency covers simple and extended query protocol commands. Fastpath
+`FunctionCall` messages are forwarded without waiting for the captured LSN.
+
 Clients can override the default with startup `options` such as
 `-c odyssey.rwr_consistent=off`, or later with `SET odyssey.rwr_consistent TO off`.
 These overrides require `virtual_processing yes`; SQL `SET` also requires
