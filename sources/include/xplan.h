@@ -146,9 +146,6 @@ typedef enum {
 	 */
 	OD_XPLAN_DEFERRED_BEGIN,
 
-	/* Internal simple queries; their replies are hidden from the client. */
-	OD_XPLAN_RWR_WAIT,
-	OD_XPLAN_RWR_CAPTURE,
 } od_xplan_entry_type_t;
 
 typedef struct {
@@ -228,11 +225,6 @@ od_frontend_status_t od_xplan_make_from_xbuf(od_xplan_t *xp, od_relay_t *relay);
 od_frontend_status_t od_xplan_run(od_xplan_t *xp, od_relay_t *relay,
 				  uint32_t timeout_ms);
 
-/* Send a message/batch with a pending RWR wait in one writev. The caller
- * handles the client message's replies; only internal replies are read here. */
 od_frontend_status_t od_xplan_send_query(od_relay_t *relay, machine_msg_t *msg,
 					 uint32_t timeout_ms,
 					 od_wait_event_t write_event);
-
-od_frontend_status_t od_xplan_capture_lsn(od_relay_t *relay,
-					  uint32_t timeout_ms);

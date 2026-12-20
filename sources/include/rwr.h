@@ -16,7 +16,7 @@
  *
  * Before returning a primary connection to the pool in od_reset, capture
  * pg_current_wal_insert_lsn() on the primary. When attaching to a replica,
- * prepend WAIT FOR LSN '<lsn>' to the next batch of client commands, so the
+ * run WAIT FOR LSN '<lsn>' before the next batch of client commands, so the
  * read observes all the writes done so far.
  *
  * Both the capture and the wait are bounded by rwr_wait_timeout
@@ -35,9 +35,6 @@
  */
 od_retcode_t od_rwr_capture_lsn(od_client_t *client, od_server_t *server);
 
-/* Prepare the internal wait without doing any backend I/O. */
-od_frontend_status_t od_rwr_prepare_wait(od_client_t *client,
-					 machine_msg_t **msg);
-
-void od_rwr_capture_lsn_result(od_client_t *client, machine_msg_t *msg);
+/* Run the internal wait before forwarding the next client command. */
+od_frontend_status_t od_rwr_wait(od_client_t *client, uint32_t timeout_ms);
 uint32_t od_rwr_timeout_ms(od_client_t *client);

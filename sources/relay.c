@@ -30,6 +30,7 @@
 #include <worker.h>
 #include <query.h>
 #include <virtual.h>
+#include <rwr.h>
 
 /*
  * relay - client messages handling subsystem
@@ -535,11 +536,15 @@ process_fcall_impl(od_relay_t *relay, machine_msg_t *msg, uint32_t timeout_ms)
 	}
 
 	/* no need special handling - just write call and wait for rfq */
-
-	od_frontend_status_t status = od_xplan_send_query(
-		relay, msg, timeout_ms, OD_WAIT_QUERY_SERVER_WRITE);
+	od_frontend_status_t status = od_rwr_wait(client, timeout_ms);
 	if (status != OD_OK) {
 		return status;
+	}
+	struct iovec iov = machine_msg_iovec(msg);
+	int rc = od_io_writev(&server->io, &iov, 1, timeout_ms, 0,
+			      OD_WAIT_QUERY_SERVER_WRITE);
+	if (rc != 0) {
+		return OD_ESERVER_WRITE;
 	}
 
 	od_server_sync_request(server, 1);

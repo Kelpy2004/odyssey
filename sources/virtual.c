@@ -698,16 +698,13 @@ static od_frontend_status_t process_vexec(od_client_t *client,
 		if (parse == NULL) {
 			return OD_EOOM;
 		}
-		machine_msg_t *sync = kiwi_fe_write_sync(NULL);
+		machine_msg_t *sync = kiwi_fe_write_sync(parse);
 		if (sync == NULL) {
 			machine_msg_free(parse);
 			return OD_EOOM;
 		}
-		struct iovec iov[] = { machine_msg_iovec(parse),
-				       machine_msg_iovec(sync) };
-		int rc = od_io_writev(&server->io, iov, 2, timeout_ms, 0,
-				      OD_WAIT_DEPLOY_SERVER_WRITE);
-		machine_msg_free(parse);
+		int rc = od_io_write(&server->io, sync, timeout_ms,
+				     OD_WAIT_DEPLOY_SERVER_WRITE);
 		machine_msg_free(sync);
 		if (rc != 0) {
 			return OD_ESERVER_WRITE;
